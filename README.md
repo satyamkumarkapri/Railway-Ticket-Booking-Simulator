@@ -372,3 +372,13 @@ stateDiagram-v2
 | `validation.Contract` / `Validators` | Runtime Design-by-Contract guards and format validators |
 | `config.AppConfig` / `SampleDataLoader` | Dependency wiring and realistic sample dataset loader |
 | `ui.console.*` | Interactive menu, safe input reader, and formatted console printer |
+
+---
+
+## Part 2 — Pricing, Payment Processing, Refunds & Failure Management
+
+Part 2 has been implemented under `src/main/java/com/railway/payment/` (with tests under `src/test/java/com/railway/payment/`) without duplicating or modifying any Part 1 domain model.
+
+- See [PAYMENT_README.md](PAYMENT_README.md) for full architecture, failure taxonomy, idempotency, retry, circuit breaker, saga/compensation, transactional outbox contract, SOLID & design patterns, all 6 Mermaid UML diagrams, and Part 1/Part 3 integration contracts.
+- Run Part 2 Console: `mvn exec:java -Ppayment`
+- Run all Part 1 + Part 2 tests: `mvn test`
