@@ -1,5 +1,9 @@
 # Railway Ticket Booking Simulator
 
+[![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
+[![Maven Build](https://img.shields.io/badge/Maven-3.9+-C71A36?logo=apachemaven&logoColor=white)](pom.xml)
+[![Railway Ticket Booking Simulator CI](https://github.com/satyamkumarkapri/Railway-Ticket-Booking-Simulator/actions/workflows/ci.yml/badge.svg)](https://github.com/satyamkumarkapri/Railway-Ticket-Booking-Simulator/actions/workflows/ci.yml)
+
 > **Integrated Modular Monolith (Java 21 · Spring Boot 3.5 · PostgreSQL · Flyway · JUnit 5)**
 > Combining **Part 1** (Core Domain & Booking Management), **Part 2** (Pricing, Payment Processing, Refunds & Resilience), and **Part 3** (PostgreSQL Persistence, Concurrency, Transactions, Outbox & Observability).
 
@@ -279,7 +283,7 @@ All 5 SOLID principles (SRP, OCP, LSP, ISP, DIP) are applied and verified by `Se
 
 ---
 
-## 17. UML Diagrams
+## 17. UML Diagrams & Deployment Architecture
 
 All 10 architecture, ER, class, sequence, and state diagrams live under `docs/uml/`:
 - [01-system-component-diagram.md](docs/uml/01-system-component-diagram.md)
@@ -293,11 +297,23 @@ All 10 architecture, ER, class, sequence, and state diagrams live under `docs/um
 - [09-modular-monolith-architecture-diagram.md](docs/uml/09-modular-monolith-architecture-diagram.md)
 - [10-deployment-architecture-diagram.md](docs/uml/10-deployment-architecture-diagram.md)
 
-Additional architecture docs:
-- [aggregate-boundaries.md](docs/architecture/aggregate-boundaries.md)
-- [modular-monolith-and-security.md](docs/architecture/modular-monolith-and-security.md)
-- [capacity-estimation.md](docs/capacity-estimation/capacity-estimation.md)
-- ADRs: `docs/adr/ADR-001` through `ADR-012`
+Additional documentation:
+- [aggregate-boundaries.md](docs/architecture/aggregate-boundaries.md) · [modular-monolith-and-security.md](docs/architecture/modular-monolith-and-security.md) · [capacity-estimation.md](docs/capacity-estimation/capacity-estimation.md)
+- ADRs: `docs/adr/ADR-001` through `docs/adr/ADR-012`
+- Testing Docs: [Part 1 Testing](docs/testing/part-1-testing.md) · [Part 2 Testing](docs/testing/part-2-testing.md) · [Part 3 Testing](docs/testing/part-3-testing.md)
+- Deployment Docs: [Local Setup](docs/deployment/local-setup.md) · [Production Deployment](docs/deployment/production-deployment.md) · [Environment Configuration](docs/deployment/environment-configuration.md)
+
+### Integrated Backend Deployment Diagram
+```mermaid
+flowchart TD
+    U[User / Operator] --> B[Spring Boot Backend<br/>RailwayInfrastructureApplication]
+    B --> D[(PostgreSQL 16 + Flyway)]
+    B --> O[Durable Outbox Worker<br/>FOR UPDATE SKIP LOCKED]
+    B --> P[Payment Gateway Simulator<br/>Circuit Breaker + Retry]
+    G[GitHub Actions CI<br/>mvn clean verify] --> B
+```
+
+> **Standalone Part 1 Mode:** `com.railway.Main` (`RailwayConsoleApp`) runs locally as an interactive Java 21 console with in-memory repositories and no HTTP server.
 
 ### Booking State Transition Overview
 ```mermaid
@@ -310,6 +326,31 @@ stateDiagram-v2
     CANCELLED --> [*]
     FAILED --> [*]
 ```
+
+---
+
+## Part 1 — Testing and Quality Assurance
+
+Detailed test inventory: [docs/testing/part-1-testing.md](docs/testing/part-1-testing.md) (plus [Part 2](docs/testing/part-2-testing.md) and [Part 3](docs/testing/part-3-testing.md)).
+
+### Covered Categories
+- **Domain Tests**: `PassengerTest` (16 executions), `TrainTest` (6), `MoneyTest` (5), `TypedIdTest` (3), `BookingInvariantTest` (3) — validates invariants, `Money` immutability & `allocate()`, typed ID cross-type inequality, route monotonicity, and defensive copying.
+- **Seat Allocation Tests**: `SequentialSeatAllocatorTest` (5) & `PreferenceBasedSeatAllocatorTest` (6) extending the shared `SeatAllocatorContractTest` (distinct seats, no double allocation, atomic failure, release & re-availability, positive seat count preconditions).
+- **Booking Lifecycle Tests**: `BookingServiceTest` (4) & `RepositoryTest` (2) — end-to-end booking, PNR uniqueness, cancellation, seat release & rebooking, repeated cancellation rejection, seat exhaustion, and repository uniqueness.
+
+### Maven Verification Commands
+- `mvn clean test` — compiles main & test sources and runs Surefire JUnit 5 + ArchUnit + Embedded PostgreSQL tests (reports in `target/surefire-reports/`).
+- `mvn verify` — runs full build, tests, and packages/repackages the Spring Boot JAR.
+- `mvn clean package` — cleans `target/`, runs tests, and builds `target/railway-ticket-booking-simulator-1.0.0-SNAPSHOT.jar`.
+
+**Latest Observed Suite Result (`mvn clean verify`):** `Tests run: 104, Failures: 0, Errors: 0, Skipped: 0`.
+
+---
+
+## Deployment Guide
+
+- **Local Deployment** ([docs/deployment/local-setup.md](docs/deployment/local-setup.md)): Run Part 1 standalone (`mvn exec:java`), Unified Console over H2 (`mvn exec:java -Punified -Dspring.profiles.active=h2`), or PostgreSQL via `docker compose up -d postgres`.
+- **Production Deployment** ([docs/deployment/production-deployment.md](docs/deployment/production-deployment.md)): Deploy `RailwayInfrastructureApplication` (e.g., on **Render**) backed by managed PostgreSQL 16 (e.g., **Neon PostgreSQL**), with Flyway migrations, `/actuator/health` probes, and environment-based secrets ([docs/deployment/environment-configuration.md](docs/deployment/environment-configuration.md)). Part 1's `Main` console is strictly for local CLI execution and is not deployed as a web service.
 
 ---
 
