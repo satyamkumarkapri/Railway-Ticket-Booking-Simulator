@@ -79,6 +79,44 @@ public class Payment {
         );
     }
 
+    /**
+     * Rehydrates a persisted {@link Payment} aggregate from durable storage.
+     */
+    public static Payment rehydrate(PaymentId paymentId,
+                                    BookingId bookingId,
+                                    Money amount,
+                                    PaymentMethod paymentMethod,
+                                    String maskedInstrument,
+                                    IdempotencyKey idempotencyKey,
+                                    String requestFingerprint,
+                                    TransactionReference transactionReference,
+                                    PaymentStatus status,
+                                    Money refundedAmount,
+                                    String failureReason,
+                                    int attemptCount,
+                                    Instant createdAt,
+                                    Instant updatedAt) {
+        Payment payment = new Payment(
+                paymentId,
+                bookingId,
+                amount,
+                paymentMethod,
+                maskedInstrument,
+                idempotencyKey,
+                requestFingerprint,
+                createdAt
+        );
+        payment.transactionReference = transactionReference;
+        payment.status = Contract.requireNonNull(status, "status");
+        payment.refundedAmount = Contract.requireNonNull(refundedAmount, "refundedAmount");
+        payment.failureReason = failureReason;
+        Contract.require(attemptCount >= 0, "attemptCount cannot be negative");
+        payment.attemptCount = attemptCount;
+        payment.updatedAt = Contract.requireNonNull(updatedAt, "updatedAt");
+        payment.checkInvariants();
+        return payment;
+    }
+
     public void markProcessing(TransactionReference reference, Instant now) {
         transitionTo(PaymentStatus.PROCESSING, now);
         if (reference != null) {

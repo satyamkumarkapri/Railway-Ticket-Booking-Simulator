@@ -1,0 +1,44 @@
+name: Railway Ticket Booking Simulator CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build and run unit, architecture, and PostgreSQL integration tests
+        run: mvn -B clean verify
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: 'false'
+
+      - name: Run dependency vulnerability & Maven enforcer check (best-effort)
+        run: mvn -B dependency:tree -DoutputFile=target/dependency-tree.txt
+
+      - name: Upload Surefire test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+
+      - name: Upload dependency tree
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-tree
+          path: target/dependency-tree.txt

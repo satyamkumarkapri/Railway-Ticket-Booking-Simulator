@@ -94,6 +94,39 @@ public class Booking {
     }
 
     /**
+     * Rehydrates a persisted {@link Booking} aggregate from durable storage without changing lifecycle invariants.
+     */
+    public static Booking rehydrate(BookingId bookingId,
+                                    PNR pnr,
+                                    Passenger passenger,
+                                    Train train,
+                                    TravelClass travelClass,
+                                    LocalDate journeyDate,
+                                    LocalDateTime bookingDate,
+                                    List<Seat> allocatedSeats,
+                                    Money totalFare,
+                                    BookingStatus status,
+                                    LocalDateTime cancelledAt,
+                                    String failureReason) {
+        Booking booking = new Booking(
+                bookingId,
+                pnr,
+                passenger,
+                train,
+                travelClass,
+                journeyDate,
+                bookingDate,
+                allocatedSeats,
+                totalFare
+        );
+        booking.status = Contract.requireNonNull(status, "status");
+        booking.cancelledAt = cancelledAt;
+        booking.failureReason = failureReason;
+        booking.checkInvariants();
+        return booking;
+    }
+
+    /**
      * Confirms this pending booking and marks its reserved seats as {@code BOOKED}.
      * <p>
      * Preconditions: status is {@code PENDING} and at least one seat is attached.

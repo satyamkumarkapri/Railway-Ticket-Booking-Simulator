@@ -382,3 +382,14 @@ Part 2 has been implemented under `src/main/java/com/railway/payment/` (with tes
 - See [PAYMENT_README.md](PAYMENT_README.md) for full architecture, failure taxonomy, idempotency, retry, circuit breaker, saga/compensation, transactional outbox contract, SOLID & design patterns, all 6 Mermaid UML diagrams, and Part 1/Part 3 integration contracts.
 - Run Part 2 Console: `mvn exec:java -Ppayment`
 - Run all Part 1 + Part 2 tests: `mvn test`
+
+---
+
+## Part 3 — Database Persistence, Concurrency, Transactions & System Architecture
+
+Part 3 has been implemented under `src/main/java/com/railway/infrastructure/` (with Flyway migrations under `db/migration/`, reference PostgreSQL DDL in `db/schema.sql`, UML diagrams in `docs/uml/`, 12 ADRs in `docs/adr/`, capacity estimation in `docs/capacity-estimation/`, and PostgreSQL/ArchUnit tests under `src/test/java/com/railway/infrastructure/`).
+
+- See [INFRASTRUCTURE_README.md](INFRASTRUCTURE_README.md) for full architecture, database design, concurrency & JMM controls, transaction isolation demos, outbox recovery, observability, security, and exact commands.
+- Start PostgreSQL: `docker compose up -d postgres`
+- Run Infrastructure Test Console: `mvn exec:java -Pinfrastructure -Dspring.profiles.active=h2` (or `postgres`)
+- Run all Part 1 + Part 2 + Part 3 tests: `mvn test`

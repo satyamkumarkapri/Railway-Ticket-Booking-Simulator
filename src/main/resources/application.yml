@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: railway-ticket-booking-simulator
+  profiles:
+    default: postgres
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Railway Ticket Booking Simulator
+    module: Part 3 - Infrastructure, Concurrency, Persistence & Architecture
+    java-target: 21
+
+railway:
+  infrastructure:
+    outbox:
+      poll-interval-ms: 1000
+      batch-size: 25
+      max-retries: 3
+      worker-threads: 2
+      queue-capacity: 100
+    async:
+      core-pool-size: 4
+      max-pool-size: 8
+      queue-capacity: 100
+      keep-alive-seconds: 30
+    concurrency:
+      optimistic-lock-retries: 3
+      pessimistic-lock-timeout-ms: 3000
+    security:
+      admin-username: ${RAILWAY_ADMIN_USER:railway-admin}
+      admin-password: ${RAILWAY_ADMIN_PASSWORD:}
+      operator-username: ${RAILWAY_OPERATOR_USER:railway-operator}
+      operator-password: ${RAILWAY_OPERATOR_PASSWORD:}

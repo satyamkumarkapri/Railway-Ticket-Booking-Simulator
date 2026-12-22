@@ -67,6 +67,44 @@ public class Refund {
         this.status = RefundStatus.REQUESTED;
     }
 
+    /**
+     * Rehydrates a persisted {@link Refund} entity from durable storage.
+     */
+    public static Refund rehydrate(RefundId refundId,
+                                   PaymentId paymentId,
+                                   BookingId bookingId,
+                                   IdempotencyKey idempotencyKey,
+                                   String requestFingerprint,
+                                   Money grossRequestedAmount,
+                                   Money cancellationCharge,
+                                   Money netRefundAmount,
+                                   boolean partial,
+                                   String reason,
+                                   TransactionReference transactionReference,
+                                   RefundStatus status,
+                                   String failureReason,
+                                   Instant createdAt,
+                                   Instant updatedAt) {
+        Refund refund = new Refund(
+                refundId,
+                paymentId,
+                bookingId,
+                idempotencyKey,
+                requestFingerprint,
+                grossRequestedAmount,
+                cancellationCharge,
+                netRefundAmount,
+                partial,
+                reason,
+                createdAt
+        );
+        refund.transactionReference = transactionReference;
+        refund.status = Contract.requireNonNull(status, "status");
+        refund.failureReason = failureReason;
+        refund.updatedAt = Contract.requireNonNull(updatedAt, "updatedAt");
+        return refund;
+    }
+
     public void markProcessing(TransactionReference reference, Instant now) {
         transitionTo(RefundStatus.PROCESSING, now);
         if (reference != null) {

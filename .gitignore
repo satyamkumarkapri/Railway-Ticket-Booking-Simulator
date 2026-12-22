@@ -17,5 +17,7 @@ release.properties
 # macOS metadata
 .DS_Store
 
-# Logs
+# Logs & Environment
 *.log
+.env
+
