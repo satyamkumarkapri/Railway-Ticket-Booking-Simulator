@@ -231,5 +231,20 @@
                 </plugins>
             </build>
         </profile>
+        <profile>
+            <id>unified</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>${exec.maven.plugin.version}</version>
+                        <configuration>
+                            <mainClass>com.railway.infrastructure.UnifiedRailwayConsoleApp</mainClass>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 </project>
